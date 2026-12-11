@@ -412,3 +412,66 @@ HTTP Status: `404 Not Found`
 | Custom Responses | Structure the data returned by an API |
 | HTTPException | Handle errors and return appropriate HTTP error responses |
 
+# FastAPI – Custom Exceptions from 213
+
+## 1. Custom Exception
+- Allows us to create our own error types.
+- Created by inheriting Python's built-in `Exception` class.
+
+```python
+class UserNotFoundException(Exception):
+    def __init__(self, name: str):
+        self.name = name
+```
+
+- `self.name = name` stores the user's name in the exception object.
+
+## 2. Global Exception Handler
+
+```python
+@app.exception_handler(UserNotFoundException)
+def user_not_found_handler(request: Request, exc: UserNotFoundException):
+```
+
+- `@app.exception_handler()` registers a handler for a particular exception.
+- `request` contains incoming request information.
+- `exc` contains the raised exception and its data.
+
+## 3. JSONResponse
+
+```python
+return JSONResponse(
+    status_code=404,
+    content={
+        "status": "error",
+        "message": f"User {exc.name} not found"
+    }
+)
+```
+
+- `JSONResponse` returns a customized JSON response.
+- `status_code=404` indicates that the requested user was not found.
+- `exc.name` accesses the name stored in the exception.
+
+## 4. How It Works
+
+```python
+raise UserNotFoundException(name)
+```
+
+1. User requests an endpoint.
+2. If the user is not found, a custom exception is raised.
+3. FastAPI calls the registered global exception handler.
+4. The handler returns a customized 404 error response.
+
+## HTTPException vs Custom Exception
+
+- **HTTPException:** Directly handles common HTTP errors.
+- **Custom Exception:** Creates application-specific errors with customized handling.
+
+### Remember
+Custom Exception = Create your own error.
+
+Global Exception Handler = Decide how that error should be returned.
+
+**Today's Topic:** Custom Exceptions and Global Exception Handling.
