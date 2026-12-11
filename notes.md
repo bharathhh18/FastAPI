@@ -219,3 +219,196 @@ Request model-what client is giving
 Responce model-what is returned to client
 
 We can hide sensitive data's like password and all and then return it 
+
+## 1. Using Status Codes from 95 in main.py
+
+HTTP status codes tell the client whether an API request was successful or encountered an issue.
+
+FastAPI provides the `status` module to use predefined HTTP status codes.
+
+### Example
+
+```python
+from fastapi import FastAPI, status
+
+app = FastAPI()
+
+@app.post("/create_user", status_code=status.HTTP_201_CREATED)
+def create_user():
+    return {
+        "message": "User Created"
+    }
+```
+
+### Explanation
+
+- `status` – Provides predefined HTTP status codes.
+- `@app.post()` – Defines a POST endpoint.
+- `status_code` – Specifies which HTTP status code should be returned.
+- `HTTP_201_CREATED` – Indicates that a new resource has been successfully created.
+
+### Common HTTP Status Codes
+
+| Status Code | Meaning | Usage |
+|---|---|---|
+| 200 | OK | Successful request |
+| 201 | Created | New resource created |
+| 204 | No Content | Successful request without response body |
+| 400 | Bad Request | Invalid client request |
+| 401 | Unauthorized | Authentication required |
+| 403 | Forbidden | Access not allowed |
+| 404 | Not Found | Resource doesn't exist |
+| 500 | Internal Server Error | Server-side error |
+
+**Remember:** GET usually uses 200, while POST that creates a resource commonly uses 201.
+
+---
+
+## 2. Custom Responses
+
+We can customize API responses by returning dictionaries containing meaningful information.
+
+### Example
+
+```python
+@app.get("/get_user")
+def get_user():
+    return {
+        "status": "Success",
+        "message": "User Fetched",
+        "data": {
+            "name": "Bharath"
+        }
+    }
+```
+
+### Explanation
+
+Here, we are returning a structured response instead of just returning the user's name.
+
+- `status` – Describes the result of the operation.
+- `message` – Provides information about what happened.
+- `data` – Contains the actual user information.
+
+### Expected JSON Response
+
+```json
+{
+    "status": "Success",
+    "message": "User Fetched",
+    "data": {
+        "name": "Bharath"
+    }
+}
+```
+
+**Why is this useful?**
+
+A structured response makes APIs easier to understand and helps frontend developers process the returned information.
+
+---
+
+## 3. Exception Handling
+
+Exception handling allows us to handle errors and return meaningful responses instead of allowing unexpected errors to interrupt our API.
+
+FastAPI provides `HTTPException` for this purpose.
+
+### Example
+
+```python
+from fastapi import HTTPException
+
+@app.get("/get_user/{user_id}")
+def get_users(user_id: int):
+
+    if user_id != 1:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    return {
+        "Id": 1,
+        "name": "Bharath"
+    }
+```
+
+### Explanation
+
+**1. Path Parameter**
+
+```python
+"/get_user/{user_id}"
+```
+
+The `user_id` is a dynamic path parameter.
+
+For example:
+- `/get_user/1`
+- `/get_user/2`
+- `/get_user/10`
+
+**2. Type Validation**
+
+```python
+def get_users(user_id: int):
+```
+
+FastAPI automatically converts and validates the path parameter as an integer.
+
+**3. Conditional Check**
+
+```python
+if user_id != 1:
+```
+
+We check whether the requested user ID exists in our example.
+
+**4. Raising an Exception**
+
+```python
+raise HTTPException(
+    status_code=404,
+    detail="User not found"
+)
+```
+
+- `raise` – Stops normal execution and raises an exception.
+- `HTTPException` – Creates an HTTP error response.
+- `status_code=404` – Indicates that the requested resource was not found.
+- `detail` – Explains the error.
+
+### Expected Responses
+
+**Request:** `/get_user/1`
+
+```json
+{
+    "Id": 1,
+    "name": "Bharath"
+}
+```
+
+HTTP Status: `200 OK`
+
+**Request:** `/get_user/2`
+
+```json
+{
+    "detail": "User not found"
+}
+```
+
+HTTP Status: `404 Not Found`
+
+---
+
+## 4. Important Differences
+
+| Feature | Purpose |
+|---|---|
+| Status Codes | Indicate the result of an HTTP request |
+| Custom Responses | Structure the data returned by an API |
+| HTTPException | Handle errors and return appropriate HTTP error responses |
+
