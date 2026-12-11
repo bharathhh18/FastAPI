@@ -90,5 +90,39 @@ def get_user():
         "name":"Bharath",
         "age":19,
         "password":"12345"
-
     }
+
+#Using source codes
+from fastapi import FastAPI,status,HTTPException
+app=FastAPI()
+
+@app.post("/create_user",status_code=status.HTTP_201_CREATED)
+def create_user():
+    return{
+        "message":"User Created"
+    }
+
+#Custom responses
+@app.get("/get_user")
+def get_user():
+    return{
+        "status":"Success",
+        "message":"User Fetched",
+        "data":{
+            "name":"Bharath"
+        }
+    }
+
+#Exception Handling
+@app.get("/get_user/{user_id}")
+def get_users(user_id:int):
+    if user_id != 1:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+    return{
+        "Id":1,
+        "name":"Bharath"
+    }
+
