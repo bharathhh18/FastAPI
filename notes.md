@@ -210,3 +210,12 @@ GET| Retrieve data
 POST| Add data
 PUT| Update/replace data
 DELETE| Remove data
+
+#Concept of Response model 
+#Code in from 76
+Response model is the model which we return the client
+
+Request model-what client is giving
+Responce model-what is returned to client
+
+We can hide sensitive data's like password and all and then return it 

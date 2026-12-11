@@ -70,8 +70,8 @@ def delete_product(id:int):
             return "Product deleted successfully"
     return "Product not found"
 
-#Response model and hiding sensitive data
-#Response model is a model which we send back to client
+#Response model 
+#Notes line 214
 
 from pydantic import BaseModel
 
