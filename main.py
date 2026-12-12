@@ -2,10 +2,13 @@
 from fastapi import FastAPI,Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import text
-from database import get_db
+from database import get_db,engine
 from models import product
+import database_models
 
 app = FastAPI()
+
+database_models.Base.metadata.create_all(bind=engine)
 
 products = [
     product(id=42, name="Keyboard", description="Mechanical keyboard", price=75, quantity=30),
@@ -172,7 +175,7 @@ def get_user(name:str):
 #Continuing from telusko
 @app.get("/db.check")
 def db_check(db:Session=Depends(get_db)):
-    db.execute(text("Select 1"))
+    db.execute(text("SELECT 1"))
 
     return{
         "message":"Neon database connected successfully"
