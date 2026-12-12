@@ -1,5 +1,8 @@
 # building a server and usage of GET, fetching all data
-from fastapi import FastAPI
+from fastapi import FastAPI,Depends
+from sqlalchemy.orm import Session
+from sqlalchemy import text
+from database import get_db
 from models import product
 
 app = FastAPI()
@@ -165,3 +168,13 @@ def get_user(name:str):
             "name":"Bharath"
         }
     raise UserNotFoundException(name)
+
+#Continuing from telusko
+@app.get("/db.check")
+def db_check(db:Session=Depends(get_db)):
+    db.execute(text("Select 1"))
+
+    return{
+        "message":"Neon database connected successfully"
+    }
+
