@@ -1,8 +1,10 @@
 # building a server and usage of GET, fetching all data
+from mimetypes import init
+
 from fastapi import FastAPI,Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import text
-from database import get_db,engine
+from database import SessionLocal, get_db,engine
 from models import product
 import database_models
 
@@ -181,3 +183,15 @@ def db_check(db:Session=Depends(get_db)):
         "message":"Neon database connected successfully"
     }
 
+#Creating columns in our database from pydantic model
+
+def init_db():
+    db=SessionLocal()
+    count=db.query(database_models.product).count
+
+    if count==0:
+        for product in products:
+            db.add(database_models.product(**product.model_dump()))
+        db.commit()
+
+init_db()
