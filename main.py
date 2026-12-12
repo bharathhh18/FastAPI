@@ -5,8 +5,18 @@ from models import product
 app = FastAPI()
 
 products = [
-    product(id=42, name="Keyboard", description="Mechanical keyboard",price=75, quantity=30),
-    product(id=7, name="Monitor", description="27-inch 4K monitor",price=299,quantity= 15),
+    product(id=42, name="Keyboard", description="Mechanical keyboard", price=75, quantity=30),
+    product(id=7, name="Monitor", description="27-inch 4K monitor", price=299, quantity=15),
+    product(id=13, name="Mouse", description="Wireless optical mouse", price=25, quantity=50),
+    product(id=18, name="Laptop", description="15-inch laptop with 16GB RAM", price=899, quantity=12),
+    product(id=23, name="Headphones", description="Noise-cancelling headphones", price=120, quantity=20),
+    product(id=31, name="Webcam", description="1080p HD webcam", price=45, quantity=35),
+    product(id=36, name="USB Hub", description="7-port USB-C hub", price=35, quantity=40),
+    product(id=49, name="Microphone", description="USB condenser microphone", price=85, quantity=18),
+    product(id=55, name="SSD", description="1TB external SSD", price=110, quantity=25),
+    product(id=62, name="Keyboard Stand", description="Adjustable laptop stand", price=30, quantity=22),
+    product(id=71, name="Speaker", description="Bluetooth portable speaker", price=65, quantity=28),
+    product(id=84, name="Mouse Pad", description="Extended gaming mouse pad", price=15, quantity=60),
 ]
 
 
@@ -155,5 +165,3 @@ def get_user(name:str):
             "name":"Bharath"
         }
     raise UserNotFoundException(name)
-
-
