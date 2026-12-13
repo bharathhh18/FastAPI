@@ -24,7 +24,7 @@ SessionLocal = sessionmaker(
 Base = declarative_base()
 
 
-def get_db():
+def get_db(): #Dependency Function
     db = SessionLocal()
     try:
         yield db

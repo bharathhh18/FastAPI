@@ -1,5 +1,4 @@
 # building a server and usage of GET, fetching all data
-from mimetypes import init
 
 from fastapi import FastAPI,Depends
 from sqlalchemy.orm import Session
@@ -176,7 +175,7 @@ def get_user(name:str):
 
 #Continuing from telusko
 @app.get("/db.check")
-def db_check(db:Session=Depends(get_db)):
+def db_check(db:Session=Depends(get_db)): #Using dependency injection
     db.execute(text("SELECT 1"))
 
     return{
@@ -195,3 +194,25 @@ def init_db():
         db.commit()
 
 init_db()
+
+#Dependency injection
+#It is already tought by Chatgpt and it present in database.py and we have imported and used it also
+
+@app.get("/products") #Getting all the products from database using dependency injection
+def get_all_product(db:Session=Depends(get_db)):
+    db_products=db.query(database_models.product).all()
+    return db_products
+
+@app.get("/product/dy/{id}") #Getting specific products from database using dependency injection
+def get_by_id_dy(id: int,db:Session=Depends(get_db)):
+    db_product=db.query(database_models.product).filter(database_models.product.id==id).first()
+
+    #above query will fetch one product which matches the id which the dynamic id and if there are multiple data fetches the first product
+
+    if db_product:
+        return db_product
+    raise HTTPException(
+        status_code=404,
+        detail=f"{db_product} not found"
+    )
+    
