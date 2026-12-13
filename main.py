@@ -216,7 +216,7 @@ def get_by_id_dy(id: int,db:Session=Depends(get_db)):
         return db_product
     raise HTTPException(
         status_code=404,
-        detail=f"{db_product} not found"
+        detail=f"id with {db_product} product not found"
     )
 #Using post feature and adding data to the database
 @app.post("/product")
@@ -224,3 +224,21 @@ def post_product(product:Product,db:Session=Depends(get_db)):
     db.add(database_models.product(**product.model_dump()))
     db.commit()
     return product
+
+#Updating product in the database
+@app.put("/product")
+def update_product(id:int,product:Product,db:Session=Depends(get_db)):
+    db_product=db.query(database_models.product).filter(database_models.product.id==id).first()
+    if db_product:
+        db_product.name=product.name
+        db_product.description=product.description
+        db_product.price=product.price
+        db_product.quantity=product.quantity
+        db.commit()
+    else:
+        raise HTTPException(
+                status_code=404,
+                detail=f"id with {db_product} product not found"
+            )
+    
+        
