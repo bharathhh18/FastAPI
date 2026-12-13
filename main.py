@@ -235,10 +235,23 @@ def update_product(id:int,product:Product,db:Session=Depends(get_db)):
         db_product.price=product.price
         db_product.quantity=product.quantity
         db.commit()
+        return "Product updated!"
     else:
         raise HTTPException(
                 status_code=404,
                 detail=f"id with {db_product} product not found"
             )
+#Deleting a product 
+@app.delete("/products")
+def delete_product(id:int,db:Session=Depends(get_db)):
+    db_product=db.query(database_models.product).filter(database_models.product.id==id).first()
+    if db_product:
+        db.delete(db_product)
+        db.commit()
+    else:
+        raise HTTPException(
+                    status_code=404,
+                    detail=f"id with {db_product} product not found"
+                )
+
     
-        
