@@ -4,7 +4,7 @@ from fastapi import FastAPI,Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from database import SessionLocal, get_db,engine
-from models import product
+from models import Product
 import database_models
 
 app = FastAPI()
@@ -12,18 +12,18 @@ app = FastAPI()
 database_models.Base.metadata.create_all(bind=engine)
 
 products = [
-    product(id=42, name="Keyboard", description="Mechanical keyboard", price=75, quantity=30),
-    product(id=7, name="Monitor", description="27-inch 4K monitor", price=299, quantity=15),
-    product(id=13, name="Mouse", description="Wireless optical mouse", price=25, quantity=50),
-    product(id=18, name="Laptop", description="15-inch laptop with 16GB RAM", price=899, quantity=12),
-    product(id=23, name="Headphones", description="Noise-cancelling headphones", price=120, quantity=20),
-    product(id=31, name="Webcam", description="1080p HD webcam", price=45, quantity=35),
-    product(id=36, name="USB Hub", description="7-port USB-C hub", price=35, quantity=40),
-    product(id=49, name="Microphone", description="USB condenser microphone", price=85, quantity=18),
-    product(id=55, name="SSD", description="1TB external SSD", price=110, quantity=25),
-    product(id=62, name="Keyboard Stand", description="Adjustable laptop stand", price=30, quantity=22),
-    product(id=71, name="Speaker", description="Bluetooth portable speaker", price=65, quantity=28),
-    product(id=84, name="Mouse Pad", description="Extended gaming mouse pad", price=15, quantity=60),
+    Product(id=42, name="Keyboard", description="Mechanical keyboard", price=75, quantity=30),
+    Product(id=7, name="Monitor", description="27-inch 4K monitor", price=299, quantity=15),
+    Product(id=13, name="Mouse", description="Wireless optical mouse", price=25, quantity=50),
+    Product(id=18, name="Laptop", description="15-inch laptop with 16GB RAM", price=899, quantity=12),
+    Product(id=23, name="Headphones", description="Noise-cancelling headphones", price=120, quantity=20),
+    Product(id=31, name="Webcam", description="1080p HD webcam", price=45, quantity=35),
+    Product(id=36, name="USB Hub", description="7-port USB-C hub", price=35, quantity=40),
+    Product(id=49, name="Microphone", description="USB condenser microphone", price=85, quantity=18),
+    Product(id=55, name="SSD", description="1TB external SSD", price=110, quantity=25),
+    Product(id=62, name="Keyboard Stand", description="Adjustable laptop stand", price=30, quantity=22),
+    Product(id=71, name="Speaker", description="Bluetooth portable speaker", price=65, quantity=28),
+    Product(id=84, name="Mouse Pad", description="Extended gaming mouse pad", price=15, quantity=60),
 ]
 
 
@@ -71,7 +71,7 @@ def get_product_by_id(id: int):
 
 #Update list but put command
 @app.put("/products")
-def update_product(id:int,Product:product):
+def update_product(id:int,Product:Product):
     for i in range(len(products)):
         if products[i].id==id:
             products[i]=Product
@@ -197,11 +197,14 @@ init_db()
 
 #Dependency injection
 #It is already tought by Chatgpt and it present in database.py and we have imported and used it also
-
 @app.get("/products") #Getting all the products from database using dependency injection
 def get_all_product(db:Session=Depends(get_db)):
+    count=db.query(database_models.product).count()
     db_products=db.query(database_models.product).all()
-    return db_products
+    return{
+        "Total_products":count,
+        "products":db_products
+    }
 
 @app.get("/product/dy/{id}") #Getting specific products from database using dependency injection
 def get_by_id_dy(id: int,db:Session=Depends(get_db)):
@@ -215,4 +218,9 @@ def get_by_id_dy(id: int,db:Session=Depends(get_db)):
         status_code=404,
         detail=f"{db_product} not found"
     )
-    
+#Using post feature and adding data to the database
+@app.post("/product")
+def post_product(product:Product,db:Session=Depends(get_db)):
+    db.add(database_models.product(**product.model_dump()))
+    db.commit()
+    return product
