@@ -226,7 +226,7 @@ def post_product(product:Product,db:Session=Depends(get_db)):
     return product
 
 #Updating product in the database
-@app.put("/product")
+@app.put("/product/{id}")
 def update_product(id:int,product:Product,db:Session=Depends(get_db)):
     db_product=db.query(database_models.product).filter(database_models.product.id==id).first()
     if db_product:
